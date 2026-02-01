@@ -1,0 +1,124 @@
+VisualElement {}
+
+Label {
+    font-size:125%;
+    color: rgb(255, 255, 255);
+}
+
+.main{
+
+}
+
+.image{
+    flex-grow:1;
+    flex-shrink: 0;
+    width:200%;
+}
+
+.skillnode{
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 1);
+    width: 100px;
+    height: 100px;
+    position: absolute;
+}
+.connectionnode{
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 1);
+    width: 100px;
+    height: 100px;
+    position: absolute;
+}
+
+.connectionDiagonal{
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 1);
+    width: 100px;
+    height: 100px;
+    position: absolute;
+}
+
+.node{
+    background-color: rgba(46, 46, 46, 0.7);
+    border-color: rgba(255, 226, 63, 0.7); 
+    border-width:1px;
+    border-radius: 10px;
+    flex-grow:1;
+}
+
+.node:hover{
+    background-color: rgba(75, 71, 55, 0.7);
+    border-color: rgba(255, 226, 63, 0.7); 
+    border-width:1px;
+    border-radius: 10px;
+}
+
+.selected-button{
+    background-color: rgba(95, 88, 59, 0.7);
+    border-color: rgba(255, 226, 63, 0.7); 
+    border-width:1px;
+    border-radius: 10px;
+}
+
+
+ScrollView{
+    flex-direction: column; 
+    flex-grow: 1; 
+    width: 80%; 
+    height:100%; 
+    border-width: 2px; 
+    background-color: rgb(46, 46, 46); 
+    border-color: rgb(73, 73, 73);
+}
+
+Scroller{
+    width:100%;
+}
+
+.border-left{
+    font-size:200%;
+    color: rgb(255, 230, 0);
+    background-color: rgb(139, 139, 139);
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+    border-color: rgb(255, 187, 0);
+    border-width: 3px;
+}
+
+.border-right{
+    font-size:200%;
+    color: rgb(255, 230, 0);
+    background-color: rgb(139, 139, 139);
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    border-color: rgb(255, 187, 0);
+    border-width: 3px;
+}
+
+TextField{
+    margin-left:5%;
+    margin-right:5%;
+}
+
+.slideable{
+    transition-property: left;
+    transition-timing-function: ease-in-out-sine;
+    transition-duration: 0.3s;
+}
+
+.header-label{
+    font-size:200%;
+    color: rgb(43, 255, 0); 
+}
+
+.header{
+    background-color: rgba(75, 71, 55, 1);
+}
+
+.body{
+    background-color: rgba(43, 255, 0, 1);
+}
+
+.footer{
+    background-color: rgba(75, 71, 55, 1);
+}

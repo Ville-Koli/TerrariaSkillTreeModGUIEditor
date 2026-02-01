@@ -1,0 +1,30 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="USS/Main.uss"/>
+    <ui:VisualElement name="main" class="slideable"  style="width: 45%; height: 100%; align-self:flex-end; align-items: center; justify-content: center; flex-direction: row;">
+        <ui:Button name="selector" text="" style="height: 25%; width: 10%; background-color: rgb(255, 255, 255);"/>
+
+        <ui:VisualElement style="height: 100%; width: 100%; flex-grow: 1; background-color: rgb(122, 122, 122); border-color: rgb(61, 61, 61); border-width: 2px;">
+
+            <ui:VisualElement name="header" style="flex-grow:1; height:10%; align-items:center;">
+                <ui:Label class="header-label" text="Node editor"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="body" style="flex-grow:1; width:100%; height:80%;">
+                <ui:VisualElement style="width:100px; height:100px; align-self:center;">
+                    <ui:Image name="nodeImage" style="flex-grow:1; background-color: rgb(109, 109, 109);"/>
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-grow:1; width:100%; margin-top:10%;">
+                    <ui:TextField name="description" label="Node description" placeholder-text="Adds 1 armour"/>
+                    <ui:TextField name="value" label="Node status value" placeholder-text="100"/>
+                    <ui:TextField name="cost" label="Node cost value" placeholder-text="5"/>
+                    <ui:EnumField name="direction" label="direction" placeholder-text="RIGHT"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement style="flex-direction:row; flex-grow:1;">
+                <ui:Button name="save" text="Save" style="height: 50px; flex-grow:1;"/> 
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

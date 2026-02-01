@@ -1,0 +1,18 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="USS/Main.uss"/>
+    <ui:Button name="export" text="Export" style="width:100px; height:20px; top:0%;"/>
+    <ui:VisualElement name="footer" class="footer" style="background-color: rgb(112, 112, 112); width: 100%; height: 30%; flex-direction: column; top:65%">
+        <ui:VisualElement style="flex-grow:1; height:25%; width:400px; flex-direction:row;">
+                <ui:Button name="add" text="Add" style="flex-grow:1;"/>
+                <ui:Button name="edit" text="Edit" style="flex-grow:1;"/>
+                <ui:Button name="connector" text="Connector" style="flex-grow:1;"/>
+        </ui:VisualElement>
+        <ui:VisualElement style="flex-grow:1; height:80%; flex-direction: row;">
+                <ui:VisualElement name="left" class="border-left" style="flex-grow: 1; width: 10%;"/>
+                <ui:ScrollView name="nodeView" mode="Horizontal">
+                </ui:ScrollView>
+
+                <ui:VisualElement name="right" class="border-right" style="flex-grow: 1; width: 10%;"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
