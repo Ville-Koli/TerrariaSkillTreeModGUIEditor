@@ -1,3 +1,4 @@
+using Runeforge.Content.SkillTree;
 using UnityEngine;
 
 public static class GraphMath
@@ -7,7 +8,27 @@ public static class GraphMath
         image.style.width = image.baseWidth * scalar;
         image.style.height = image.baseHeight * scalar;
 
-        image.style.left = scalar * (baseLocation.x + panned.x) + mouseDelta.x;
-        image.style.top = scalar * (baseLocation.y + panned.y) + mouseDelta.y;
-    }    
+        image.style.left = scalar * baseLocation.x + panned.x + mouseDelta.x;
+        image.style.top = scalar * baseLocation.y + panned.y + mouseDelta.y;
+    }
+
+    public static Vector2 GetLocation(ConnectionDirection direction, Vector2 location)
+    {
+        (int x, int y)[] matrix =
+        {
+            (0, -1),
+            (0, 1),
+            (1, 0),
+            (-1, 0),
+            (1, -1),
+            (-1, -1),
+            (1, 1),
+            (-1, 1)
+        };
+
+        (int x, int y) coefficients = matrix[(int)direction];
+        int multiplier = 200;
+
+        return location + new Vector2(coefficients.x, coefficients.y) * multiplier;
+    }
 }

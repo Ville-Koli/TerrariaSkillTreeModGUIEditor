@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Runeforge.Content.SkillTree;
+using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.AdaptivePerformance;
@@ -35,7 +36,7 @@ public class SkillTreeViewer : MonoBehaviour
     private float maxScalar = 3;
     private float minScalar = 0.3f;
     private Vector3 onClickedPosition = Vector2.zero;
-    private Vector3 panned = Vector3.zero;
+    private Vector2 panned = Vector3.zero;
     private Vector3 zoom = Vector3.zero;
 
     public SkillTreeExporter GetExporter() => exporter;
@@ -160,29 +161,9 @@ public class SkillTreeViewer : MonoBehaviour
         return null;
     }
 
-    public Vector2 GetLocation(ConnectionDirection direction, Vector2 location)
-    {
-        (int x, int y)[] matrix =
-        {
-            (0, -1),
-            (0, 1),
-            (1, 0),
-            (-1, 0),
-            (1, -1),
-            (-1, -1),
-            (1, 1),
-            (-1, 1)
-        };
-
-        (int x, int y) coefficients = matrix[(int)direction];
-        int multiplier = 200;
-
-        return location + new Vector2(coefficients.x, coefficients.y) * multiplier;
-    }
-
     public NodeUI AddNeighbour(int id, NodeUI baseNode, NodeUI node, ConnectionDirection direction)
     {
-        Vector2 location = GetLocation(direction, baseNode.GetLocation());
+        Vector2 location = GraphMath.GetLocation(direction, baseNode.GetLocation());
 
         node.SetLocation(location);
 
@@ -193,7 +174,7 @@ public class SkillTreeViewer : MonoBehaviour
     }
     public void AddNeighbourNonVisual(int id, NodeUI baseNode, NodeUI node, ConnectionDirection direction)
     {
-        Vector2 location = GetLocation(direction, baseNode.GetLocation());
+        Vector2 location = GraphMath.GetLocation(direction, baseNode.GetLocation());
 
         node.SetLocation(location);
 
@@ -253,9 +234,10 @@ public class SkillTreeViewer : MonoBehaviour
         nodeHolder.RegisterCallback<WheelEvent>((e) =>
         {
             float newScalar = Mathf.Clamp(scalar + e.delta.y * 0.1f, minScalar, maxScalar);
-
+            Vector2 baseMousePosition = (e.localMousePosition - panned)/scalar;
+            Vector2 newMousePosition = newScalar * baseMousePosition + panned;
             scalar = newScalar;
-            zoom = (1 - scalar) * e.localMousePosition;
+            panned += e.localMousePosition - newMousePosition;
 
             if(!clickedOnNode && dragging)
                 UpdateElements((Vector3) e.localMousePosition - onClickedPosition);
@@ -269,7 +251,7 @@ public class SkillTreeViewer : MonoBehaviour
             if (!clickedOnNode)
             {
                 dragging = false;
-                panned += e.localPosition - onClickedPosition;
+                panned += (Vector2) e.localPosition - (Vector2) onClickedPosition;
             }
             clickedOnNode = false;
         });
