@@ -1,13 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
 using Runeforge.Content.SkillTree;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using UnityEngine.AdaptivePerformance;
 using UnityEngine.UIElements;
 
 public class SkillTreeViewer : MonoBehaviour
@@ -71,24 +65,7 @@ public class SkillTreeViewer : MonoBehaviour
         nodeImage.style.top = node.GetLocation().y;
         nodeImage.RegisterCallback<PointerDownEvent>((e) =>
         {
-            Debug.Log($"[Skill tree viewer] clicked on node {nodeImage.name}!");
-            dragAndZoomModifier.DisableDragging();
-            dragAndZoomModifier.DisallowDragging();
-            
-            if(editor.SelectedNode != null && connectionMode == ConnectionMode.Add)
-            {
-                NodeUI addedNeighbour = AddNeighbour(id, node, editor.SelectedNode, editor.GetConnectionDirection());
-                if(addedNeighbour != null)
-                    AddConnection(id, node, addedNeighbour, editor.GetConnectionDirection());
-            }
-            else if(connectionMode == ConnectionMode.Edit)
-            {
-                editor.SelectedNode = node;
-            }else if(editor.SelectedNode != null && connectionMode == ConnectionMode.Connector)
-            {
-                if(AddNeighbourNonVisual(id, editor.SelectedNode, node, editor.GetConnectionDirection()))
-                    AddConnection(id, editor.SelectedNode, node, editor.GetConnectionDirection());
-            }
+            OnNodeClick(id, node);
         });
         nodeImage.RegisterCallback<GeometryChangedEvent>((e) =>
         {
@@ -156,6 +133,27 @@ public class SkillTreeViewer : MonoBehaviour
         node.SetLocation(location);
 
         return nodeDatabase[id].AddNeighbour(node, direction);
+    }
+
+    public void OnNodeClick(int id, NodeUI node)
+    {
+        dragAndZoomModifier.DisableDragging();
+        dragAndZoomModifier.DisallowDragging();
+        
+        if(editor.SelectedNode != null && connectionMode == ConnectionMode.Add)
+        {
+            NodeUI addedNeighbour = AddNeighbour(id, node, editor.SelectedNode, editor.GetConnectionDirection());
+            if(addedNeighbour != null)
+                AddConnection(id, node, addedNeighbour, editor.GetConnectionDirection());
+        }
+        else if(connectionMode == ConnectionMode.Edit)
+        {
+            editor.SelectedNode = node;
+        }else if(editor.SelectedNode != null && connectionMode == ConnectionMode.Connector)
+        {
+            if(AddNeighbourNonVisual(id, editor.SelectedNode, node, editor.GetConnectionDirection()))
+                AddConnection(id, editor.SelectedNode, node, editor.GetConnectionDirection());
+        }        
     }
 
 
