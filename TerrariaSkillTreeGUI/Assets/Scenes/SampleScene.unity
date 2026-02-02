@@ -211,6 +211,10 @@ MonoBehaviour:
   maxScalar: 3
   minScalar: 0.3
   scalar: 1
+  dragging: 0
+  canDrag: 1
+  onClickedPosition: {x: 0, y: 0, z: 0}
+  panned: {x: 0, y: 0}
 --- !u!1 &142149525
 GameObject:
   m_ObjectHideFlags: 0
@@ -783,7 +787,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeEditor
   document: {fileID: 1663681986}
-  database: {fileID: 0}
+  database: {fileID: 826292973}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

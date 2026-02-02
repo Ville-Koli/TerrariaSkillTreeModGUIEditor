@@ -78,15 +78,16 @@ public class SkillTreeViewer : MonoBehaviour
             if(editor.SelectedNode != null && connectionMode == ConnectionMode.Add)
             {
                 NodeUI addedNeighbour = AddNeighbour(id, node, editor.SelectedNode, editor.GetConnectionDirection());
-                AddConnection(id, node, addedNeighbour, editor.GetConnectionDirection());
+                if(addedNeighbour != null)
+                    AddConnection(id, node, addedNeighbour, editor.GetConnectionDirection());
             }
             else if(connectionMode == ConnectionMode.Edit)
             {
                 editor.SelectedNode = node;
             }else if(editor.SelectedNode != null && connectionMode == ConnectionMode.Connector)
             {
-                AddNeighbourNonVisual(id, editor.SelectedNode, node, editor.GetConnectionDirection());
-                AddConnection(id, editor.SelectedNode, node, editor.GetConnectionDirection());
+                if(AddNeighbourNonVisual(id, editor.SelectedNode, node, editor.GetConnectionDirection()))
+                    AddConnection(id, editor.SelectedNode, node, editor.GetConnectionDirection());
             }
         });
         nodeImage.RegisterCallback<GeometryChangedEvent>((e) =>
@@ -148,19 +149,18 @@ public class SkillTreeViewer : MonoBehaviour
         }
         return null;
     }
-    public void AddNeighbourNonVisual(int id, NodeUI baseNode, NodeUI node, ConnectionDirection direction)
+    public bool AddNeighbourNonVisual(int id, NodeUI baseNode, NodeUI node, ConnectionDirection direction)
     {
         Vector2 location = GraphMath.GetLocation(direction, baseNode.GetLocation());
 
         node.SetLocation(location);
 
-        nodeDatabase[id].AddNeighbour(node, direction);
+        return nodeDatabase[id].AddNeighbour(node, direction);
     }
 
 
-    public void UpdateElements(object source, MouseArgs mouseArgs)
+    public void UpdateElements(object source, DragZoomArgs args)
     {
-        (float scalar, Vector2 panned) data = dragAndZoomModifier.GetData();
         foreach(var pair in nodeDatabase)
         {
             if(connectionDatabase.ContainsKey(pair.Key)){
@@ -169,14 +169,14 @@ public class SkillTreeViewer : MonoBehaviour
 
                 foreach(var valuePair in constants){
                     ConnectionImage image = visuals[valuePair.Key];
-                    GraphMath.UpdateElement(image, valuePair.Value.GetLocation(), data.scalar, data.panned, mouseArgs.DeltaMouse);
+                    GraphMath.UpdateElement(image, valuePair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
                 }
             }
         }
         foreach(var pair in nodeDatabase)
         {
             NodeImage image = visualNodes[pair.Key];
-            GraphMath.UpdateElement(image, pair.Value.GetLocation(), data.scalar, data.panned, mouseArgs.DeltaMouse);
+            GraphMath.UpdateElement(image, pair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
         }
     }
 
