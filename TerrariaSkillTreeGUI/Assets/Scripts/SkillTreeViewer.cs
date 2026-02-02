@@ -16,6 +16,7 @@ public class SkillTreeViewer : MonoBehaviour
     [SerializeField] private NodeDatabase database;
     [SerializeField] private NodeEditor editor;
     [SerializeField] private InternalTextureLoader internalTextureLoader;
+    [SerializeField] private DragAndZoomModifier dragAndZoomModifier;
 
     private Dictionary<int, NodeUI> nodeDatabase = new();
     private Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connectionDatabase = new();
@@ -29,40 +30,13 @@ public class SkillTreeViewer : MonoBehaviour
 
     public static ConnectionMode connectionMode;
 
-
-    private bool dragging = false;
-    private bool clickedOnNode = false;
-    private float scalar = 1;
-    private float maxScalar = 3;
-    private float minScalar = 0.3f;
-    private Vector3 onClickedPosition = Vector2.zero;
-    private Vector2 panned = Vector3.zero;
-    private Vector3 zoom = Vector3.zero;
-
     public SkillTreeExporter GetExporter() => exporter;
 
     public ConnectionImage CreateConnectionToDocument(int id, ConnectionUI connection, ConnectionDirection direction)
     {
         ConnectionImage connImage = new(direction);
         connImage.name = $"connection|{direction}|{id}";
-        switch (direction)
-        {
-            case ConnectionDirection.DIAGONAL_TOP_RIGHT:
-                connImage.AddToClassList("connectionDiagonal");
-                break;
-            case ConnectionDirection.DIAGONAL_BOTTOM_LEFT:
-                connImage.AddToClassList("connectionDiagonal");
-                break;
-            case ConnectionDirection.DIAGONAL_BOTTOM_RIGHT:
-                connImage.AddToClassList("connectionDiagonal");
-                break;
-            case ConnectionDirection.DIAGONAL_TOP_LEFT:
-                connImage.AddToClassList("connectionDiagonal");
-                break;
-            default:
-                connImage.AddToClassList("connectionnode");
-                break;
-        }
+        connImage.AddToClassList("connectionnode");
         connImage.image = connection.GetInactive();
         connImage.style.left = connection.GetLocation().x;
         connImage.style.top = connection.GetLocation().y;
@@ -81,7 +55,8 @@ public class SkillTreeViewer : MonoBehaviour
         }
         connImage.RegisterCallback<GeometryChangedEvent>((e) =>
         {
-            connImage.CalculateBase(connection.GetLocation(), scalar, panned, zoom);
+            (float scalar, Vector2 panned) data = dragAndZoomModifier.GetData();
+            connImage.CalculateBase(connection.GetLocation(), data.scalar, data.panned);
         });
         nodeHolder.Add(connImage);
         return connImage;        
@@ -97,8 +72,8 @@ public class SkillTreeViewer : MonoBehaviour
         nodeImage.RegisterCallback<PointerDownEvent>((e) =>
         {
             Debug.Log($"[Skill tree viewer] clicked on node {nodeImage.name}!");
-            dragging = false;
-            clickedOnNode = true;
+            dragAndZoomModifier.DisableDragging();
+            dragAndZoomModifier.DisallowDragging();
             
             if(editor.SelectedNode != null && connectionMode == ConnectionMode.Add)
             {
@@ -116,7 +91,8 @@ public class SkillTreeViewer : MonoBehaviour
         });
         nodeImage.RegisterCallback<GeometryChangedEvent>((e) =>
         {
-            nodeImage.CalculateBase(node.GetLocation(), scalar, panned, zoom);
+            (float scalar, Vector2 panned) data = dragAndZoomModifier.GetData();
+            nodeImage.CalculateBase(node.GetLocation(), data.scalar, data.panned);
         });
 
         visualConnections.Add(id, new());
@@ -182,8 +158,9 @@ public class SkillTreeViewer : MonoBehaviour
     }
 
 
-    public void UpdateElements(Vector2 mouseDelta)
+    public void UpdateElements(object source, MouseArgs mouseArgs)
     {
+        (float scalar, Vector2 panned) data = dragAndZoomModifier.GetData();
         foreach(var pair in nodeDatabase)
         {
             if(connectionDatabase.ContainsKey(pair.Key)){
@@ -192,14 +169,14 @@ public class SkillTreeViewer : MonoBehaviour
 
                 foreach(var valuePair in constants){
                     ConnectionImage image = visuals[valuePair.Key];
-                    GraphMath.UpdateElement(image, valuePair.Value.GetLocation(), scalar, panned, mouseDelta);
+                    GraphMath.UpdateElement(image, valuePair.Value.GetLocation(), data.scalar, data.panned, mouseArgs.DeltaMouse);
                 }
             }
         }
         foreach(var pair in nodeDatabase)
         {
             NodeImage image = visualNodes[pair.Key];
-            GraphMath.UpdateElement(image, pair.Value.GetLocation(), scalar, panned, mouseDelta);
+            GraphMath.UpdateElement(image, pair.Value.GetLocation(), data.scalar, data.panned, mouseArgs.DeltaMouse);
         }
     }
 
@@ -215,46 +192,7 @@ public class SkillTreeViewer : MonoBehaviour
     void Awake()
     {
         nodeHolder = document.rootVisualElement.Q<VisualElement>("skilltree");
-
-        nodeHolder.RegisterCallback<PointerDownEvent>((e) =>
-        {
-            if (!clickedOnNode)
-            {
-                dragging = true;
-                onClickedPosition = e.localPosition;
-            }
-        });
-
-        nodeHolder.RegisterCallback<PointerMoveEvent>((e) =>
-        {
-            if(!clickedOnNode && dragging)
-                UpdateElements(e.localPosition - onClickedPosition);  
-        });
-
-        nodeHolder.RegisterCallback<WheelEvent>((e) =>
-        {
-            float newScalar = Mathf.Clamp(scalar + e.delta.y * 0.1f, minScalar, maxScalar);
-            Vector2 baseMousePosition = (e.localMousePosition - panned)/scalar;
-            Vector2 newMousePosition = newScalar * baseMousePosition + panned;
-            scalar = newScalar;
-            panned += e.localMousePosition - newMousePosition;
-
-            if(!clickedOnNode && dragging)
-                UpdateElements((Vector3) e.localMousePosition - onClickedPosition);
-            else
-                UpdateElements(Vector3.zero);
-
-        });
-
-        nodeHolder.RegisterCallback<PointerUpEvent>((e) =>
-        {
-            if (!clickedOnNode)
-            {
-                dragging = false;
-                panned += (Vector2) e.localPosition - (Vector2) onClickedPosition;
-            }
-            clickedOnNode = false;
-        });
+        dragAndZoomModifier.UpdateElements += UpdateElements;
         NodeDatabase.OnDatabaseLoad += InitializeWorld;
     }
 

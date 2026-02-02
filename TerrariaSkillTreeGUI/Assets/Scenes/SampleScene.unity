@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 49767783}
   - component: {fileID: 49767782}
   - component: {fileID: 49767784}
+  - component: {fileID: 49767785}
   m_Layer: 5
   m_Name: SkillTree
   m_TagString: Untagged
@@ -192,6 +193,24 @@ MonoBehaviour:
   database: {fileID: 826292973}
   editor: {fileID: 1663681988}
   internalTextureLoader: {fileID: 142149526}
+  dragAndZoomModifier: {fileID: 49767785}
+--- !u!114 &49767785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 49767781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7eb1ccee034fbc4c8ddb50f525ba216, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DragAndZoomModifier
+  document: {fileID: 49767782}
+  element: skilltree
+  maxScalar: 3
+  minScalar: 0.3
+  scalar: 1
 --- !u!1 &142149525
 GameObject:
   m_ObjectHideFlags: 0

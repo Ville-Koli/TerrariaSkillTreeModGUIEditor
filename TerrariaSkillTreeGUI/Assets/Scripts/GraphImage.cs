@@ -13,7 +13,7 @@ public class GraphImage : Image
         return new Vector2(style.left.value.value, style.top.value.value);
     }
 
-    public void CalculateBase(Vector2 baseLocation, float scalar, Vector2 panned, Vector2 zoom)
+    public void CalculateBase(Vector2 baseLocation, float scalar, Vector2 panned)
     {
         if (!baseCalculated)
         {
