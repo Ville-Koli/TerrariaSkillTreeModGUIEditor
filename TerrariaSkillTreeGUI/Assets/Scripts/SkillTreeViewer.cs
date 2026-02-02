@@ -9,86 +9,6 @@ using UnityEngine;
 using UnityEngine.AdaptivePerformance;
 using UnityEngine.UIElements;
 
-public class NodeImage : Image
-{
-    public float baseWidth;
-    public float baseHeight;
-    public Vector3 previousPosition;
-    public int id;
-    private bool baseCalculated = false;
-
-    public NodeImage(int id)
-    {
-        this.id = id;
-    }
-
-    public Vector2 GetLocation()
-    {
-        return new Vector2(style.left.value.value, style.top.value.value);
-    }
-
-    public void CalculateBase(float scalar, Vector2 panned, Vector2 zoom)
-    {
-        if (!baseCalculated)
-        {
-            baseWidth = resolvedStyle.width;
-            baseHeight = resolvedStyle.height;
-            Debug.Log("[Node Image] base calculated: "+  baseWidth + " ," + baseHeight + " | " + previousPosition);  
-            baseCalculated = true; 
-
-            style.width = baseWidth * scalar;
-            style.height = baseHeight * scalar;
-
-            style.left = scalar * style.left.value.value + panned.x + zoom.x;
-            style.top = scalar * style.top.value.value + panned.y + zoom.y;
-        }
-    }
-}
-
-public class ConnectionImage : Image
-{
-    public float baseWidth;
-    public float baseHeight;
-    public Vector3 previousPosition;
-    public ConnectionDirection dir;
-    private bool baseCalculated = false;
-
-    public ConnectionImage(ConnectionDirection dir)
-    {
-        this.dir = dir;
-    }
-
-    public Vector2 GetLocation()
-    {
-        return new Vector2(style.left.value.value, style.top.value.value);
-    }
-
-    public void CalculateBase(float scalar, Vector2 panned, Vector2 zoom)
-    {
-        if (!baseCalculated)
-        {
-            baseWidth = resolvedStyle.width;
-            baseHeight = resolvedStyle.height;
-            previousPosition = new Vector3(style.left.value.value, style.top.value.value);
-            Debug.Log("[Node Image] base calculated: "+  baseWidth + " ," + baseHeight + " | " + previousPosition);  
-            baseCalculated = true; 
-
-            style.width = baseWidth * scalar;
-            style.height = baseHeight * scalar;
-
-            style.left = scalar * style.left.value.value + panned.x + zoom.x;
-            style.top = scalar * style.top.value.value + panned.y + zoom.y;
-        }
-    }
-}
-
-public enum ConnectionMode
-{
-    Add,
-    Edit,
-    Connector
-}
-
 public class SkillTreeViewer : MonoBehaviour
 {
     [SerializeField] private UIDocument document;
@@ -280,6 +200,15 @@ public class SkillTreeViewer : MonoBehaviour
 
         nodeDatabase[id].AddNeighbour(node, direction);
     }
+
+    public void UpdateElement(GraphImage image, Vector2 baseLocation, Vector2 mouseDelta)
+    {
+        image.style.width = image.baseWidth * scalar;
+        image.style.height = image.baseHeight * scalar;
+
+        image.style.left = scalar * baseLocation.x + panned.x + zoom.x + mouseDelta.x;
+        image.style.top = scalar * baseLocation.y + panned.y + zoom.y + mouseDelta.y;
+    }
     public void UpdateElements(Vector2 mouseDelta)
     {
         foreach(var pair in nodeDatabase)
@@ -290,38 +219,14 @@ public class SkillTreeViewer : MonoBehaviour
 
                 foreach(var valuePair in constants){
                     ConnectionImage image = visuals[valuePair.Key];
-                    
-                    Vector2 location = new Vector2(
-                        valuePair.Value.GetLocation().x,
-                        valuePair.Value.GetLocation().y
-                    );
-
-                    image.style.width = image.baseWidth * scalar;
-                    image.style.height = image.baseHeight * scalar;
-
-                    image.style.left = scalar * location.x + panned.x + zoom.x + mouseDelta.x;
-                    image.style.top = scalar * location.y + panned.y + zoom.y + mouseDelta.y;
-
-                    image.previousPosition = location;
+                    UpdateElement(image, valuePair.Value.GetLocation(), mouseDelta);
                 }
             }
         }
         foreach(var pair in nodeDatabase)
         {
-            Vector2 location = new Vector2(
-                pair.Value.GetLocation().x,
-                pair.Value.GetLocation().y
-            );
-
             NodeImage image = visualNodes[pair.Key];
-
-            image.style.width = image.baseWidth * scalar;
-            image.style.height = image.baseHeight * scalar;
-
-            image.style.left = scalar * location.x + panned.x + zoom.x + mouseDelta.x;
-            image.style.top = scalar * location.y + panned.y + zoom.y + mouseDelta.y;
-
-            image.previousPosition = location;
+            UpdateElement(image, pair.Value.GetLocation(), mouseDelta);
         }
     }
 
