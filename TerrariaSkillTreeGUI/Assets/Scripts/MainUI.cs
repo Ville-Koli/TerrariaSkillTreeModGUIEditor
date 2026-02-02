@@ -57,7 +57,7 @@ public class MainUI : MonoBehaviour
 
         exportButton.RegisterCallback<ClickEvent>((e) =>
         {
-            viewer.ExportSkillTree();
+            viewer.GetExporter().ExportSkillTree();
         });
 
         ScrollView nodeView = root.Q<ScrollView>("nodeView");

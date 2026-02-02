@@ -21,10 +21,9 @@ public class SkillTreeViewer : MonoBehaviour
 
     private Dictionary<int, NodeImage> visualNodes = new();
     private Dictionary<int, Dictionary<ConnectionDirection, ConnectionImage>> visualConnections = new();
+    private SkillTreeExporter exporter;
 
     private VisualElement nodeHolder;
-    private NodeUI _selectedNodeElement;
-    private Image _visualElement;
     private static int global_id = 0;
 
     public static ConnectionMode connectionMode;
@@ -38,6 +37,8 @@ public class SkillTreeViewer : MonoBehaviour
     private Vector3 onClickedPosition = Vector2.zero;
     private Vector3 panned = Vector3.zero;
     private Vector3 zoom = Vector3.zero;
+
+    public SkillTreeExporter GetExporter() => exporter;
 
     public ConnectionImage CreateConnectionToDocument(int id, ConnectionUI connection, ConnectionDirection direction)
     {
@@ -79,7 +80,7 @@ public class SkillTreeViewer : MonoBehaviour
         }
         connImage.RegisterCallback<GeometryChangedEvent>((e) =>
         {
-            connImage.CalculateBase(scalar, panned, zoom);
+            connImage.CalculateBase(connection.GetLocation(), scalar, panned, zoom);
         });
         nodeHolder.Add(connImage);
         return connImage;        
@@ -95,8 +96,6 @@ public class SkillTreeViewer : MonoBehaviour
         nodeImage.RegisterCallback<PointerDownEvent>((e) =>
         {
             Debug.Log($"[Skill tree viewer] clicked on node {nodeImage.name}!");
-            _selectedNodeElement = node;
-            _visualElement = nodeImage;
             dragging = false;
             clickedOnNode = true;
             
@@ -116,7 +115,7 @@ public class SkillTreeViewer : MonoBehaviour
         });
         nodeImage.RegisterCallback<GeometryChangedEvent>((e) =>
         {
-            nodeImage.CalculateBase(scalar, panned, zoom);
+            nodeImage.CalculateBase(node.GetLocation(), scalar, panned, zoom);
         });
 
         visualConnections.Add(id, new());
@@ -201,14 +200,7 @@ public class SkillTreeViewer : MonoBehaviour
         nodeDatabase[id].AddNeighbour(node, direction);
     }
 
-    public void UpdateElement(GraphImage image, Vector2 baseLocation, Vector2 mouseDelta)
-    {
-        image.style.width = image.baseWidth * scalar;
-        image.style.height = image.baseHeight * scalar;
 
-        image.style.left = scalar * baseLocation.x + panned.x + zoom.x + mouseDelta.x;
-        image.style.top = scalar * baseLocation.y + panned.y + zoom.y + mouseDelta.y;
-    }
     public void UpdateElements(Vector2 mouseDelta)
     {
         foreach(var pair in nodeDatabase)
@@ -219,71 +211,15 @@ public class SkillTreeViewer : MonoBehaviour
 
                 foreach(var valuePair in constants){
                     ConnectionImage image = visuals[valuePair.Key];
-                    UpdateElement(image, valuePair.Value.GetLocation(), mouseDelta);
+                    GraphMath.UpdateElement(image, valuePair.Value.GetLocation(), scalar, panned, mouseDelta);
                 }
             }
         }
         foreach(var pair in nodeDatabase)
         {
             NodeImage image = visualNodes[pair.Key];
-            UpdateElement(image, pair.Value.GetLocation(), mouseDelta);
+            GraphMath.UpdateElement(image, pair.Value.GetLocation(), scalar, panned, mouseDelta);
         }
-    }
-
-    public StringBuilder ExportNodes()
-    {
-        StringBuilder exportedNodes = new();
-
-        foreach(var pair in nodeDatabase)
-        {
-            exportedNodes.Append(
-                $"{(int) pair.Value.GetNodeType()} | {pair.Value.GetNodeValue()} | {pair.Value.GetDescription()} | {pair.Value.GetCost()}\n"
-            );    
-        }
-        
-        return exportedNodes;
-    }
-    public StringBuilder ExportConnections()
-    {
-        StringBuilder exportedConnections = new();
-
-        foreach(var pair in connectionDatabase)
-        {
-            foreach(var connectionPair in pair.Value)
-            {
-                exportedConnections.Append(
-                    $"{connectionPair.Value.GetFrom()}, {connectionPair.Value.GetTo()}, {(int)connectionPair.Key}\n"
-                );    
-            }
-        }
-        
-        return exportedConnections;
-    }
-
-    public void ExportToFile(string path, StringBuilder exportedData)
-    {
-        if (!File.Exists(path))
-        {
-            File.Create(path).Close();
-        }
-    
-        using(StreamWriter sw = new(path))
-        {
-            string[] lines = exportedData.ToString().Split("\n");
-            foreach(var line in lines)
-            {
-                sw.WriteLine(line);
-            }
-        }
-    }
-
-    public void ExportSkillTree()
-    {
-        string nodePath = Path.Combine(Application.persistentDataPath, "nodes.txt");
-        string connectionPath = Path.Combine(Application.persistentDataPath, "connections.txt");
-
-        ExportToFile(nodePath, ExportNodes());
-        ExportToFile(connectionPath, ExportConnections());
     }
 
     public void InitializeWorld(object source, EventArgs args)
@@ -338,5 +274,10 @@ public class SkillTreeViewer : MonoBehaviour
             clickedOnNode = false;
         });
         NodeDatabase.OnDatabaseLoad += InitializeWorld;
+    }
+
+    void Start()
+    {
+        exporter = new(nodeDatabase, connectionDatabase);
     }
 }
