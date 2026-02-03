@@ -3,6 +3,18 @@ using UnityEngine;
 
 public static class GraphMath
 {
+    public static ConnectionDirection[] inverse =
+    {
+        ConnectionDirection.DOWN,
+        ConnectionDirection.UP,
+        ConnectionDirection.LEFT,
+        ConnectionDirection.RIGHT,
+        ConnectionDirection.DIAGONAL_BOTTOM_LEFT,
+        ConnectionDirection.DIAGONAL_BOTTOM_RIGHT,
+        ConnectionDirection.DIAGONAL_TOP_LEFT,
+        ConnectionDirection.DIAGONAL_TOP_RIGHT
+    };
+
     public static void UpdateElement(GraphImage image, Vector2 baseLocation, float scalar, Vector2 panned, Vector2 mouseDelta)
     {
         image.style.width = image.baseWidth * scalar;
@@ -30,5 +42,11 @@ public static class GraphMath
         int multiplier = 200;
 
         return location + new Vector2(coefficients.x, coefficients.y) * multiplier;
+    }
+
+
+    public static ConnectionDirection ReverseDirection(ConnectionDirection direction)
+    {
+        return inverse[(int)direction];
     }
 }

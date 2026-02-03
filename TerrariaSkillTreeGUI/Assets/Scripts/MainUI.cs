@@ -39,6 +39,7 @@ public class MainUI : MonoBehaviour
         Button editButton = root.Q<Button>("edit");
         Button connector = root.Q<Button>("connector");
         Button exportButton = root.Q<Button>("export");
+        Button importButton = root.Q<Button>("import");
 
         addButton.RegisterCallback<ClickEvent>((e) =>
         {
@@ -60,11 +61,15 @@ public class MainUI : MonoBehaviour
             viewer.GetExporter().ExportSkillTree();
         });
 
+        importButton.RegisterCallback<ClickEvent>((e) =>
+        {
+            // somehow import a skill tree from the two files
+        });
+
         ScrollView nodeView = root.Q<ScrollView>("nodeView");
         foreach(var node in database.GetAllNodes())
         {
             Button nodeButton = new Button();
-            Debug.Log($"[Main UI] Found node: {node.GetNodeType()} inactive texture size: {node.GetInactive() != null}");
 
             nodeButton.RegisterCallback<ClickEvent>((e) =>
             {
@@ -76,8 +81,8 @@ public class MainUI : MonoBehaviour
                 currentlySelected = nodeButton;
                 SelectionEffect(nodeButton);
             });
-
-            nodeButton.iconImage = node.GetInactive();
+            (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(node.GetNodeType());
+            nodeButton.iconImage = textures.inactive;
             nodeButton.AddToClassList("node");
             nodeView.Add(nodeButton);
         }

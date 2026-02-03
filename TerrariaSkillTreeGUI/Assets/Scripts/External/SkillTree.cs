@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Unity.VisualStudio.Editor;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -66,17 +67,11 @@ namespace Runeforge.Content.SkillTree
 
 	public abstract class BaseUI
 	{
-        private Texture2D inactive_node_image;
-        private Texture2D active_node_image;
         private Vector2 location;
-        public BaseUI(Vector2 location, Texture2D active, Texture2D inactive)
+        public BaseUI(Vector2 location)
         {
-            inactive_node_image = inactive;
-            active_node_image = active;
             this.location = location;
         }
-        public Texture2D GetActive() => active_node_image;
-        public Texture2D GetInactive() => inactive_node_image;
         public Vector2 GetLocation() => location;
         public void SetLocation(Vector2 newLocation) => location = newLocation;	
 	}
@@ -87,7 +82,7 @@ namespace Runeforge.Content.SkillTree
 		private int idFrom;
 		private int idTo;
 		private ConnectionDirection dir;
-        public ConnectionUI(Vector2 location, int idFrom, int idTo, ConnectionDirection dir, Texture2D active, Texture2D inactive) : base(location, active, inactive)
+        public ConnectionUI(Vector2 location, int idFrom, int idTo, ConnectionDirection dir) : base(location)
         {
             this.location = location;
 			this.dir = dir;
@@ -99,7 +94,7 @@ namespace Runeforge.Content.SkillTree
 		public ConnectionDirection GetDirection() => dir;
 		public ConnectionUI Clone()
 		{
-			return new ConnectionUI(location, idFrom, idTo, dir, GetActive(), GetInactive());
+			return new ConnectionUI(location, idFrom, idTo, dir);
 		}
     }
     public class NodeUI : BaseUI
@@ -111,11 +106,11 @@ namespace Runeforge.Content.SkillTree
 		private int id = -1;
         private Dictionary<ConnectionDirection, NodeUI> neighbours = new();
 
-        public NodeUI(Vector2 location, NodeType type, Texture2D active, Texture2D inactive) : base(location, active, inactive)
+        public NodeUI(Vector2 location, NodeType type) : base(location)
         {
 			this.type = type;
         }
-        public NodeUI(int id, Vector2 location, NodeType type, string description, string valueDescription, string nodeCost, Texture2D active, Texture2D inactive) : base(location, active, inactive)
+        public NodeUI(int id, Vector2 location, NodeType type, string description, string valueDescription, string nodeCost) : base(location)
         {
 			this.type = type;
 			this.nodeDescription = description;
@@ -128,12 +123,24 @@ namespace Runeforge.Content.SkillTree
         public Dictionary<ConnectionDirection, NodeUI> GetNeigbhours() => neighbours;
         public bool AddNeighbour(NodeUI node, ConnectionDirection dir)
         {
-            if(!neighbours.ContainsKey(dir)) {
+			ConnectionDirection reverseDir = GraphMath.ReverseDirection(dir);
+            if(!neighbours.ContainsKey(dir) && !node.neighbours.ContainsKey(reverseDir)) {
 				neighbours.Add(dir, node);
+				node.neighbours.Add(reverseDir, this);
+				PrintNeighbours();
+				node.PrintNeighbours();
 				return true;
 			}
 			return false;
         }
+		public void PrintNeighbours()
+		{
+			foreach(var neigbhour in neighbours)
+			{
+				Debug.Log("[Neighbour] " + id + " " + neigbhour.Key + " " + neigbhour.Value.GetNodeType());
+			}	
+		}
+		public bool HasNeighbour(ConnectionDirection direction) => neighbours.ContainsKey(direction);
 		public void SetDescription(string desc) => nodeDescription = desc;
 		public string GetDescription() => nodeDescription;
 		public void SetCost(string cost) => nodeCost = cost;
@@ -148,7 +155,7 @@ namespace Runeforge.Content.SkillTree
         }
 		public NodeUI Clone()
 		{
-			return new NodeUI(id, GetLocation(), type, nodeDescription, nodeValue, nodeCost, GetActive(), GetInactive());
+			return new NodeUI(id, GetLocation(), type, nodeDescription, nodeValue, nodeCost);
 		}
     }
     public static class SkillTreeData

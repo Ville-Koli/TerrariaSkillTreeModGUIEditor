@@ -26,12 +26,12 @@ public class DragAndZoomModifier : MonoBehaviour
     [SerializeField] private string element = "skilltree";
     [SerializeField] private float maxScalar = 3;
     [SerializeField] private float minScalar = 0.3f;
-    [SerializeField] private float scalar = 1;
+    private float scalar = 1;
     private VisualElement nodeHolder;
-    public bool dragging = false;
-    public bool canDrag = true;
-    public Vector3 onClickedPosition = Vector2.zero;
-    public Vector2 panned = Vector3.zero;
+    private bool dragging = false;
+    private bool canDrag = true;
+    private Vector3 onClickedPosition = Vector2.zero;
+    private Vector2 panned = Vector3.zero;
 
     public (float scalar, Vector2 panned) GetData() => (scalar, panned);
 

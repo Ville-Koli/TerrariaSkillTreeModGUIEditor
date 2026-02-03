@@ -156,8 +156,8 @@ MonoBehaviour:
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 10000
-  m_WorldSpaceHeight: 10000
+  m_WorldSpaceWidth: 100000
+  m_WorldSpaceHeight: 100000
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
@@ -210,11 +210,6 @@ MonoBehaviour:
   element: skilltree
   maxScalar: 3
   minScalar: 0.3
-  scalar: 1
-  dragging: 0
-  canDrag: 1
-  onClickedPosition: {x: 0, y: 0, z: 0}
-  panned: {x: 0, y: 0}
 --- !u!1 &142149525
 GameObject:
   m_ObjectHideFlags: 0

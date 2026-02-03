@@ -9,7 +9,6 @@ public class SkillTreeViewer : MonoBehaviour
     [SerializeField] private UIDocument document;
     [SerializeField] private NodeDatabase database;
     [SerializeField] private NodeEditor editor;
-    [SerializeField] private InternalTextureLoader internalTextureLoader;
     [SerializeField] private DragAndZoomModifier dragAndZoomModifier;
 
     private Dictionary<int, NodeUI> nodeDatabase = new();
@@ -28,10 +27,11 @@ public class SkillTreeViewer : MonoBehaviour
 
     public ConnectionImage CreateConnectionToDocument(int id, ConnectionUI connection, ConnectionDirection direction)
     {
+        (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetDirection(direction);
         ConnectionImage connImage = new(direction);
         connImage.name = $"connection|{direction}|{id}";
         connImage.AddToClassList("connectionnode");
-        connImage.image = connection.GetInactive();
+        connImage.image = textures.inactive;
         connImage.style.left = connection.GetLocation().x;
         connImage.style.top = connection.GetLocation().y;
 
@@ -57,10 +57,11 @@ public class SkillTreeViewer : MonoBehaviour
     }
     public NodeImage CreateNodeToDocument(int id, NodeUI node)
     {
+        (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(node.GetNodeType());
         NodeImage nodeImage = new NodeImage(id);
         nodeImage.name = $"node|{id}";
         nodeImage.AddToClassList("skillnode");
-        nodeImage.image = node.GetInactive();
+        nodeImage.image = textures.inactive;
         nodeImage.style.left = node.GetLocation().x;
         nodeImage.style.top = node.GetLocation().y;
         nodeImage.RegisterCallback<PointerDownEvent>((e) =>
@@ -83,8 +84,7 @@ public class SkillTreeViewer : MonoBehaviour
 
     public ConnectionUI AddConnection(int id, NodeUI from, NodeUI to, ConnectionDirection direction)
     {
-        (Texture2D active, Texture2D inactive) textures = internalTextureLoader.GetTextureManager().GetDirection(direction);
-        ConnectionUI connectionUI = new((from.GetLocation() + to.GetLocation())/2, from.GetID(), to.GetID(), direction, textures.active, textures.inactive);
+        ConnectionUI connectionUI = new((from.GetLocation() + to.GetLocation())/2, from.GetID(), to.GetID(), direction);
         if (connectionDatabase.ContainsKey(id) && connectionDatabase[id] != null)
         {
             if (!connectionDatabase[id].ContainsKey(direction))
@@ -101,28 +101,37 @@ public class SkillTreeViewer : MonoBehaviour
         }
         return connectionUI;       
     }
-    public NodeUI AddNode(NodeUI node)
+    public NodeUI CloneNode(NodeUI node)
     {
         if (!nodeDatabase.ContainsKey(global_id))
         {
             NodeUI nodeClone = node.Clone();
             nodeClone.SetID(global_id);
-            nodeDatabase.Add(global_id, nodeClone);
-            CreateNodeToDocument(global_id, nodeClone);
             ++global_id;
             return nodeClone;
         }
         return null;
     }
-
+    public NodeUI AddNode(NodeUI node)
+    {
+        if (node != null && !nodeDatabase.ContainsKey(node.GetID()))
+        {
+            CreateNodeToDocument(node.GetID(), node);
+            nodeDatabase.Add(node.GetID(), node);
+            return node;
+        }
+        return null;
+    }
     public NodeUI AddNeighbour(int id, NodeUI baseNode, NodeUI node, ConnectionDirection direction)
     {
         Vector2 location = GraphMath.GetLocation(direction, baseNode.GetLocation());
+        NodeUI nodeClone = CloneNode(node);
 
-        node.SetLocation(location);
+        nodeClone.SetLocation(location);
 
-        if(nodeDatabase[id].AddNeighbour(node, direction)){
-            return AddNode(node);
+        if(nodeDatabase[id].AddNeighbour(nodeClone, direction)){
+            AddNode(nodeClone);
+            return nodeClone;
         }
         return null;
     }
@@ -143,6 +152,7 @@ public class SkillTreeViewer : MonoBehaviour
         if(editor.SelectedNode != null && connectionMode == ConnectionMode.Add)
         {
             NodeUI addedNeighbour = AddNeighbour(id, node, editor.SelectedNode, editor.GetConnectionDirection());
+
             if(addedNeighbour != null)
                 AddConnection(id, node, addedNeighbour, editor.GetConnectionDirection());
         }
@@ -180,7 +190,7 @@ public class SkillTreeViewer : MonoBehaviour
 
     public void InitializeWorld(object source, EventArgs args)
     {
-        NodeUI startNode = database.GetNode(NodeType.Empty);
+        NodeUI startNode = CloneNode(database.GetNode(NodeType.Empty));
         startNode.SetLocation(document.worldSpaceSize/2 - new Vector2(50, 50));
 
         AddNode(startNode);
