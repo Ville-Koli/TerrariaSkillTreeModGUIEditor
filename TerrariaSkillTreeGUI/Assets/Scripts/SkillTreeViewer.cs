@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Runeforge.Content.SkillTree;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -16,7 +17,9 @@ public class SkillTreeViewer : MonoBehaviour
 
     private Dictionary<int, NodeImage> visualNodes = new();
     private Dictionary<int, Dictionary<ConnectionDirection, ConnectionImage>> visualConnections = new();
+    
     private SkillTreeExporter exporter;
+    private SkillTreeImporter importer;
 
     private VisualElement nodeHolder;
     private static int global_id = 0;
@@ -24,6 +27,44 @@ public class SkillTreeViewer : MonoBehaviour
     public static ConnectionMode connectionMode;
 
     public SkillTreeExporter GetExporter() => exporter;
+    public void ImportSkillTree(string pathToNodes, string pathToConnections)
+    {
+        nodeHolder.Clear();
+        nodeDatabase.Clear();
+        connectionDatabase.Clear();
+        visualNodes.Clear();
+        visualConnections.Clear();
+
+        Dictionary<int, NodeUI> nodes = importer.ImportNodes(pathToNodes);
+        Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connections = importer.ImportConnections(pathToConnections);
+
+        importer.ReEvaluateLocations(document.worldSpaceSize/2 - new Vector2(50, 50), nodes, connections);
+
+        nodeDatabase = nodes;
+        connectionDatabase = connections;
+        global_id = nodes.Last().Value.GetID() + 1;
+
+        exporter = new(nodeDatabase, connectionDatabase);
+
+        foreach(var pair in nodes)
+        {
+            int id = pair.Key;
+            NodeUI node = pair.Value;
+            CreateNodeToDocument(id, node);
+        }
+
+        foreach(var pair in connections)
+        {
+            int id = pair.Key;
+            Dictionary<ConnectionDirection, ConnectionUI> nodeConnections = pair.Value;
+            foreach(var connectionPair in nodeConnections)
+            {
+                ConnectionDirection direction = connectionPair.Key;
+                ConnectionUI connectionUI = connectionPair.Value;
+                CreateConnectionToDocument(id, connectionUI, direction);
+            }
+        }
+    }
 
     public ConnectionImage CreateConnectionToDocument(int id, ConnectionUI connection, ConnectionDirection direction)
     {
@@ -207,5 +248,6 @@ public class SkillTreeViewer : MonoBehaviour
     void Start()
     {
         exporter = new(nodeDatabase, connectionDatabase);
+        importer = new();
     }
 }

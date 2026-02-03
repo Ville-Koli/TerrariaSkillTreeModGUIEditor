@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -35,6 +36,7 @@ public class MainUI : MonoBehaviour
 
     void OnEnable()
     {
+        Debug.Log(Application.persistentDataPath);
         Button addButton = root.Q<Button>("add");
         Button editButton = root.Q<Button>("edit");
         Button connector = root.Q<Button>("connector");
@@ -64,6 +66,10 @@ public class MainUI : MonoBehaviour
         importButton.RegisterCallback<ClickEvent>((e) =>
         {
             // somehow import a skill tree from the two files
+            viewer.ImportSkillTree(
+                Path.Combine(Application.persistentDataPath, "nodes.txt"),
+                Path.Combine(Application.persistentDataPath, "connections.txt")
+            );
         });
 
         ScrollView nodeView = root.Q<ScrollView>("nodeView");
