@@ -39,6 +39,7 @@ public class MainUI : MonoBehaviour
         Debug.Log(Application.persistentDataPath);
         Button addButton = root.Q<Button>("add");
         Button editButton = root.Q<Button>("edit");
+        Button removeButton = root.Q<Button>("remove");
         Button connector = root.Q<Button>("connector");
         Button exportButton = root.Q<Button>("export");
         Button importButton = root.Q<Button>("import");
@@ -51,6 +52,11 @@ public class MainUI : MonoBehaviour
         editButton.RegisterCallback<ClickEvent>((e) =>
         {
             SkillTreeViewer.connectionMode = ConnectionMode.Edit;
+        });
+
+        removeButton.RegisterCallback<ClickEvent>((e) =>
+        {
+            SkillTreeViewer.connectionMode = ConnectionMode.Remove;
         });
 
         connector.RegisterCallback<ClickEvent>((e) =>
