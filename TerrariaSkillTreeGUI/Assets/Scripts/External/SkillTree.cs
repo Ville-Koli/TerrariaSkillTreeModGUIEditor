@@ -133,6 +133,31 @@ namespace Runeforge.Content.SkillTree
 			}
 			return false;
         }
+
+		public bool CheckNeighboursForEmpty(Dictionary<ConnectionDirection, NodeUI> neighbours)
+		{
+			foreach(var pair in neighbours)
+			{
+				NodeUI node = pair.Value;
+				if(node.GetNodeType() == NodeType.Empty) return true;
+				return CheckNeighboursForEmpty(node.GetNeigbhours());
+			}
+			return false;
+		}
+
+		public bool DoesNodeHavePathToCenter()
+		{
+			Dictionary<ConnectionDirection, NodeUI> connections = GetNeigbhours();
+			if(GetNodeType() == NodeType.Empty) return true; // node itself is a center node
+			foreach(var pair in connections)
+			{
+				NodeUI node = pair.Value;
+				if(node.GetNodeType() == NodeType.Empty) return true;
+				return CheckNeighboursForEmpty(node.GetNeigbhours());
+			}
+			return false;
+		}
+		
 		public void PrintNeighbours()
 		{
 			foreach(var neigbhour in neighbours)

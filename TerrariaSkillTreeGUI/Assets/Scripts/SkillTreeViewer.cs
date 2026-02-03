@@ -200,6 +200,8 @@ public class SkillTreeViewer : MonoBehaviour
         else if(connectionMode == ConnectionMode.Edit)
         {
             editor.SelectedNode = node;
+
+            Debug.Log("Does it have path to center: " + node.DoesNodeHavePathToCenter());
         }else if(editor.SelectedNode != null && connectionMode == ConnectionMode.Connector)
         {
             if(AddNeighbourNonVisual(id, editor.SelectedNode, node, editor.GetConnectionDirection()))

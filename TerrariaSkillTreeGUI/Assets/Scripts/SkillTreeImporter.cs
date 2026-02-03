@@ -92,6 +92,9 @@ public class SkillTreeImporter
 
                 toNode.SetLocation(GraphMath.GetLocation(connection.GetDirection(), fromNode.GetLocation()));
                 connection.SetLocation((fromNode.GetLocation() + toNode.GetLocation()) / 2);
+
+                fromNode.AddNeighbour(toNode, connection.GetDirection());
+                toNode.AddNeighbour(fromNode, GraphMath.ReverseDirection(connection.GetDirection()));
             }
         }
     }
