@@ -48,7 +48,8 @@ public class SkillTreeViewer : MonoBehaviour
             {
                 ConnectionDirection direction = connectionPair.Key;
                 ConnectionUI connectionUI = connectionPair.Value;
-                CreateConnectionToDocument(id, connectionUI, direction);
+                if(connectionUI.GetImage() == null)
+                    CreateConnectionToDocument(id, connectionUI, direction);
             }
         }
     }
@@ -75,6 +76,7 @@ public class SkillTreeViewer : MonoBehaviour
     }
     public NodeImage CreateNodeToDocument(int id, NodeUI node)
     {
+        Debug.Log("CREATING NODE IMAGE NODE!");
         (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(node.GetNodeType());
         NodeImage nodeImage = new NodeImage(id);
         nodeImage.name = $"node|{id}";
@@ -92,7 +94,7 @@ public class SkillTreeViewer : MonoBehaviour
             nodeImage.CalculateBase(node.GetLocation(), data.scalar, data.panned);
         });
 
-        nodeDatabase[id].SetImage(nodeImage);
+        node.SetImage(nodeImage);
         nodeHolder.Add(nodeImage);
 
         Debug.Log($"[Skill tree viewer] adding node {node.GetNodeType()} to {node.GetLocation()}");
@@ -101,7 +103,7 @@ public class SkillTreeViewer : MonoBehaviour
 
     public ConnectionUI AddConnection(int id, NodeUI from, NodeUI to, ConnectionDirection direction)
     {
-        ConnectionUI connectionUI = new((from.GetLocation() + to.GetLocation())/2, from, to, direction);
+        ConnectionUI connectionUI = from.GetNeigbhours()[direction];
         CreateConnectionToDocument(id, connectionUI, direction);
         return connectionUI;       
     }
@@ -120,6 +122,7 @@ public class SkillTreeViewer : MonoBehaviour
     {
         if (node != null && !nodeDatabase.ContainsKey(node.GetID()))
         {
+            Debug.Log("ADDING NODE!");
             nodeDatabase.Add(node.GetID(), node);
             CreateNodeToDocument(node.GetID(), node);
             return node;
@@ -164,7 +167,21 @@ public class SkillTreeViewer : MonoBehaviour
         {
             editor.SelectedNode = node;
         }    
-        else if(connectionMode == ConnectionMode.Remove){       
+        else if(connectionMode == ConnectionMode.Remove){
+
+            if(node.GetNodeType() == NodeType.Empty) return; // dont allow removing central nodes, at least not yet
+
+            foreach(var conn in node.GetNeigbhours())
+            {
+                NodeUI clonedNeigbhour = conn.Value.GetTo();
+                if (!clonedNeigbhour.DoesNodeHavePathToCenter(id))
+                {
+                    return;
+                }
+            }
+            node.Delete();
+            nodeDatabase.Remove(id);
+            Debug.Log("Can be removed!");
 
         }else if(editor.SelectedNode != null && connectionMode == ConnectionMode.Connector)
         {

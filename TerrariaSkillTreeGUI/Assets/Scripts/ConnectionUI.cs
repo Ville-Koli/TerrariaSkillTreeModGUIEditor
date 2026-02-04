@@ -40,13 +40,20 @@ public class ConnectionUI : BaseUI
         this.to = to;
     }
     public ConnectionImage GetImage() => connectionImage;
-    public void SetImage(ConnectionImage connectionImage) => this.connectionImage = connectionImage;
+    public void SetImage(ConnectionImage connectionImage)
+    {
+        this.connectionImage = connectionImage;
+        from.GetNeigbhours()[dir].connectionImage = connectionImage;
+        to.GetNeigbhours()[GraphMath.ReverseDirection(dir)].connectionImage = connectionImage;
+    }
     public void SetImage(Texture2D image) => this.connectionImage.image = image;
     public NodeUI GetFrom() => from;
     public NodeUI GetTo() => to;
     public ConnectionDirection GetDirection() => dir;
     public ConnectionUI Clone()
     {
-        return new ConnectionUI(location, from, to, dir);
+        ConnectionUI clone = new ConnectionUI(location, from, to, dir);
+        clone.SetImage(connectionImage);
+        return clone;
     }
 }
