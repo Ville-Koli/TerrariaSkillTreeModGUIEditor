@@ -1,6 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="USS/Main.uss"/>
-    <ui:VisualElement style="flex-grow:1; background-color: rgba(0, 255, 0, 0.3);">
+    <ui:VisualElement style="flex-grow:1; background-color: rgba(0, 255, 0, 0);">
         <ui:Button name="export" text="Export" style="width:100px; height:20px;"/>
         <ui:Button name="import" text="Import" style="width:100px; height:20px;"/>
         <ui:VisualElement style="flex-grow:1; justify-content:flex-end;">
