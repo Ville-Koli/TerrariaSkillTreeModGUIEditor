@@ -11,6 +11,13 @@ public class BranchRemovalPopup : MonoBehaviour
 
     public UnityEvent events;
 
+    private string amount = "";
+
+    public void SetAmount(string amount)
+    {
+        this.amount = amount + "?";
+    }
+
     public void Popup()
     {
         gameObject.SetActive(true);
@@ -28,6 +35,8 @@ public class BranchRemovalPopup : MonoBehaviour
 
         Button deletionButton = document.rootVisualElement.Q<Button>("delete");
         Button closeButton = document.rootVisualElement.Q<Button>("close");
+        Label amountLabel = document.rootVisualElement.Q<Label>("amount");
+        amountLabel.text = amount;
 
         deletionButton.RegisterCallback<ClickEvent>(
             (e) =>

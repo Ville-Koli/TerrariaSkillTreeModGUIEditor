@@ -8,7 +8,11 @@ public class PopupManager : MonoBehaviour
 
     public void Start()
     {
-        skillTreeViewer.OnConfirmDeletion.AddListener(branchRemovalPopup.Popup);
+        skillTreeViewer.OnConfirmDeletion.AddListener(() =>
+        {
+            branchRemovalPopup.SetAmount(skillTreeViewer.GetDeletionAmount().ToString());
+            branchRemovalPopup.Popup();
+        });
         branchRemovalPopup.events.AddListener(skillTreeViewer.ConfirmDeletion);
     }
 }

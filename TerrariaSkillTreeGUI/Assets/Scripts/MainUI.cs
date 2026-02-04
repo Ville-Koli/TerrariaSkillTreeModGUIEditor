@@ -34,6 +34,20 @@ public class MainUI : MonoBehaviour
         else
             button.RemoveFromClassList(classStyle);       
     }
+    private void ApplySelectionEffect(Button button)
+    {
+        if(button == null) return;
+        string classStyle = "selected-button";
+        if(!button.ClassListContains(classStyle))
+            button.AddToClassList(classStyle);     
+    }
+    private void RemoveSelectionEffect(Button button)
+    {
+        if(button == null) return;
+        string classStyle = "selected-button";
+        if(button.ClassListContains(classStyle))
+            button.RemoveFromClassList(classStyle);        
+    }
 
     void OnEnable()
     {
@@ -87,17 +101,13 @@ public class MainUI : MonoBehaviour
             nodeButton.RegisterCallback<ClickEvent>((e) =>
             {
                 editor.SelectedNode = node;
-
-                if(currentlySelected != null)
-                    SelectionEffect(currentlySelected);
-                
                 currentlySelected = nodeButton;
-                SelectionEffect(nodeButton);
+                ApplySelectionEffect(nodeButton);
             });
             (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(node.GetNodeType());
             nodeButton.iconImage = textures.inactive;
             nodeButton.AddToClassList("node");
-            editor.OnNodeChange.AddListener(() => SelectionEffect(currentlySelected));
+            editor.OnNodeChange.AddListener(() => RemoveSelectionEffect(currentlySelected));
             nodeView.Add(nodeButton);
         }
     }

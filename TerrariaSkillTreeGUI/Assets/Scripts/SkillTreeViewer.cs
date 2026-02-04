@@ -165,6 +165,8 @@ public class SkillTreeViewer : MonoBehaviour
         }
     }
 
+    public int GetDeletionAmount() => waitingConfirmationToDelete.Count;
+
     public void OnNodeClick(int id, NodeUI node)
     {
         dragAndZoomModifier.DisableDragging();
@@ -188,7 +190,7 @@ public class SkillTreeViewer : MonoBehaviour
 
             waitingConfirmationToDelete = node.SafeBranchDelete();
             Debug.Log("Wanting to delete: " + waitingConfirmationToDelete.Count + " nodes!");
-            
+
             if(waitingConfirmationToDelete.Count == 1) ConfirmDeletion();
             else OnConfirmDeletion.Invoke();
 
