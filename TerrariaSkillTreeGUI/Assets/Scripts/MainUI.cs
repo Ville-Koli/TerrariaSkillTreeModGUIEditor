@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -26,19 +27,37 @@ public class MainUI : MonoBehaviour
 
     private void SelectionEffect(Button button)
     {
+        if(button == null) return;
         string classStyle = "selected-button";
         if(!button.ClassListContains(classStyle))
             button.AddToClassList(classStyle);
         else
             button.RemoveFromClassList(classStyle);       
     }
+    private void ApplySelectionEffect(Button button)
+    {
+        if(button == null) return;
+        string classStyle = "selected-button";
+        if(!button.ClassListContains(classStyle))
+            button.AddToClassList(classStyle);     
+    }
+    private void RemoveSelectionEffect(Button button)
+    {
+        if(button == null) return;
+        string classStyle = "selected-button";
+        if(button.ClassListContains(classStyle))
+            button.RemoveFromClassList(classStyle);        
+    }
 
     void OnEnable()
     {
+        Debug.Log(Application.persistentDataPath);
         Button addButton = root.Q<Button>("add");
         Button editButton = root.Q<Button>("edit");
+        Button removeButton = root.Q<Button>("remove");
         Button connector = root.Q<Button>("connector");
         Button exportButton = root.Q<Button>("export");
+        Button importButton = root.Q<Button>("import");
 
         addButton.RegisterCallback<ClickEvent>((e) =>
         {
@@ -50,6 +69,11 @@ public class MainUI : MonoBehaviour
             SkillTreeViewer.connectionMode = ConnectionMode.Edit;
         });
 
+        removeButton.RegisterCallback<ClickEvent>((e) =>
+        {
+            SkillTreeViewer.connectionMode = ConnectionMode.Remove;
+        });
+
         connector.RegisterCallback<ClickEvent>((e) =>
         {
             SkillTreeViewer.connectionMode = ConnectionMode.Connector;
@@ -57,28 +81,33 @@ public class MainUI : MonoBehaviour
 
         exportButton.RegisterCallback<ClickEvent>((e) =>
         {
-            viewer.ExportSkillTree();
+            viewer.GetExporter().ExportSkillTree();
+        });
+
+        importButton.RegisterCallback<ClickEvent>((e) =>
+        {
+            // somehow import a skill tree from the two files
+            viewer.ImportSkillTree(
+                Path.Combine(Application.persistentDataPath, "nodes.txt"),
+                Path.Combine(Application.persistentDataPath, "connections.txt")
+            );
         });
 
         ScrollView nodeView = root.Q<ScrollView>("nodeView");
         foreach(var node in database.GetAllNodes())
         {
             Button nodeButton = new Button();
-            Debug.Log($"[Main UI] Found node: {node.GetNodeType()} inactive texture size: {node.GetInactive() != null}");
 
             nodeButton.RegisterCallback<ClickEvent>((e) =>
             {
                 editor.SelectedNode = node;
-
-                if(currentlySelected != null)
-                    SelectionEffect(currentlySelected);
-                
                 currentlySelected = nodeButton;
-                SelectionEffect(nodeButton);
+                ApplySelectionEffect(nodeButton);
             });
-
-            nodeButton.iconImage = node.GetInactive();
+            (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(node.GetNodeType());
+            nodeButton.iconImage = textures.inactive;
             nodeButton.AddToClassList("node");
+            editor.OnNodeChange.AddListener(() => RemoveSelectionEffect(currentlySelected));
             nodeView.Add(nodeButton);
         }
     }

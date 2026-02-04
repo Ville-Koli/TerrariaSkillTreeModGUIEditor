@@ -22,6 +22,18 @@ Label {
     height: 100px;
     position: absolute;
 }
+
+.skillnode-editing{
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(214, 218, 18, 0.73);
+    border-width: 2px;
+    border-radius: 5px;
+    width: 100px;
+    height: 100px;
+    position: absolute;
+}
+
+
 .connectionnode{
     background-color: rgba(0, 0, 0, 0);
     border-color: rgba(0, 0, 0, 1);
@@ -43,7 +55,8 @@ Label {
     border-color: rgba(255, 226, 63, 0.7); 
     border-width:1px;
     border-radius: 10px;
-    flex-grow:1;
+    width: 80px;
+    height: 80px;
 }
 
 .node:hover{
@@ -51,6 +64,8 @@ Label {
     border-color: rgba(255, 226, 63, 0.7); 
     border-width:1px;
     border-radius: 10px;
+    width: 80px;
+    height: 80px;
 }
 
 .selected-button{

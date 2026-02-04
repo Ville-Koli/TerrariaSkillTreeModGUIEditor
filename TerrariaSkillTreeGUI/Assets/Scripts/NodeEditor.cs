@@ -1,11 +1,13 @@
 using Runeforge.Content.SkillTree;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UIElements;
 
 public class NodeEditor : MonoBehaviour
 {
     [SerializeField] private UIDocument document;
     [SerializeField] private NodeDatabase database;
+    public UnityEvent OnNodeChange;
     private Image nodeImage;
     private TextField description;
     private TextField valueDescription;
@@ -17,12 +19,17 @@ public class NodeEditor : MonoBehaviour
         get { return _selectedNode; }
         set
         {
+            if(_selectedNode != null && _selectedNode.GetID() >= 0 && _selectedNode.GetImage().ClassListContains("skillnode-editing"))
+                _selectedNode.GetImage().RemoveFromClassList("skillnode-editing");
             _selectedNode = value;
 
             if(_selectedNode != null)
             {
-                Debug.Log($"Node type: {value.GetNodeType()} is image null {_selectedNode.GetInactive() == null}");
-                nodeImage.image = _selectedNode.GetInactive();
+                if(_selectedNode.GetID() >= 0)
+                    _selectedNode.GetImage().AddToClassList("skillnode-editing");
+
+                (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(_selectedNode.GetNodeType());
+                nodeImage.image = textures.inactive;
                 valueDescription.value = _selectedNode.GetNodeValue();
                 description.value = _selectedNode.GetDescription();
                 nodeCost.value = _selectedNode.GetCost();
@@ -31,6 +38,8 @@ public class NodeEditor : MonoBehaviour
             {
                 
             }
+            
+            OnNodeChange.Invoke();
         }
     }
 

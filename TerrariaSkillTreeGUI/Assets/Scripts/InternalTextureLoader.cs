@@ -8,9 +8,13 @@ using UnityEngine;
 
 public class InternalTextureLoader : MonoBehaviour
 {
-    private TextureManager textureManager = new();
+    private static TextureManager textureManager;
     void Awake()
     {
+        if(GetTextureManager() != null) return;
+
+        textureManager = new();
+
         foreach(var node in SkillTreeData.nodeElements)
         {
             string active = Path.Combine(SkillTreeData.pathToNodeAssets, "active_" + node.name);
@@ -41,5 +45,5 @@ public class InternalTextureLoader : MonoBehaviour
         }
     }
 
-    public TextureManager GetTextureManager() => textureManager;
+    public static TextureManager GetTextureManager() => textureManager;
 }

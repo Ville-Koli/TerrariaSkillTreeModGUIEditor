@@ -1,7 +1,4 @@
-using System;
 using System.Collections.Generic;
-using Microsoft.Unity.VisualStudio.Editor;
-using Unity.VisualScripting;
 using UnityEngine;
 
 /**
@@ -63,97 +60,17 @@ namespace Runeforge.Content.SkillTree
 			return null;
 		}
     }
-    public class ConnectionUI
-    {
-        private Texture2D inactive_node_image;
-        private Texture2D active_node_image;
-        private Vector2 location;
-		private int idFrom;
-		private int idTo;
-		private ConnectionDirection dir;
-        public ConnectionUI(Vector2 location, int idFrom, int idTo, ConnectionDirection dir, Texture2D active, Texture2D inactive)
-        {
-            inactive_node_image = inactive;
-            active_node_image = active;
-            this.location = location;
-			this.dir = dir;
-			this.idFrom = idFrom;
-			this.idTo = idTo;
-        }
-		public int GetFrom() => idFrom;
-		public int GetTo() => idTo;
-		public ConnectionDirection GetDirection() => dir;
-        public Texture2D GetActive() => active_node_image;
-        public Texture2D GetInactive() => inactive_node_image;
-        public Vector2 GetLocation() => location;
-        public void SetLocation(Vector2 newLocation) => location = newLocation;
-		public ConnectionUI Clone()
-		{
-			return new ConnectionUI(location, idFrom, idTo, dir, active_node_image, inactive_node_image);
-		}
-    }
-    public class NodeUI
-    {
-        private Texture2D inactive_node_image;
-        private Texture2D active_node_image;
-        private Vector2 location;
-		private NodeType type;
-		private string nodeDescription = "";
-		private string nodeValue = "0";
-		private string nodeCost = "0";
-		private int id = -1;
-        private Dictionary<ConnectionDirection, NodeUI> neighbours = new();
 
-        public NodeUI(Vector2 location, NodeType type, Texture2D active, Texture2D inactive)
+	public abstract class BaseUI
+	{
+        private Vector2 location;
+        public BaseUI(Vector2 location)
         {
-            inactive_node_image = inactive;
-            active_node_image = active;
             this.location = location;
-			this.type = type;
         }
-        public NodeUI(int id, Vector2 location, NodeType type, string description, string valueDescription, string nodeCost, Texture2D active, Texture2D inactive)
-        {
-            inactive_node_image = inactive;
-            active_node_image = active;
-            this.location = location;
-			this.type = type;
-			this.nodeDescription = description;
-			this.nodeValue = valueDescription;
-			this.nodeCost = nodeCost;
-			this.id = id;
-        }
-		public int GetID() => id;
-		public void SetID(int id) => this.id = id;
-        public Texture2D GetActive() => active_node_image;
-        public Texture2D GetInactive() => inactive_node_image;
         public Vector2 GetLocation() => location;
-        public void SetLocation(Vector2 newLocation) => location = newLocation;
-        public Dictionary<ConnectionDirection, NodeUI> GetNeigbhours() => neighbours;
-        public bool AddNeighbour(NodeUI node, ConnectionDirection dir)
-        {
-            if(!neighbours.ContainsKey(dir)) {
-				neighbours.Add(dir, node);
-				return true;
-			}
-			return false;
-        }
-		public void SetDescription(string desc) => nodeDescription = desc;
-		public string GetDescription() => nodeDescription;
-		public void SetCost(string cost) => nodeCost = cost;
-		public string GetCost() => nodeCost;
-		public void SetNodeValue(string value) => nodeValue = value;
-		public string GetNodeValue() => nodeValue;
-		public NodeType GetNodeType() => type;
-		public void SetNodeType(NodeType newType) => type = newType;
-        public void Remove(ConnectionDirection dir)
-        {
-            if(neighbours.ContainsKey(dir)) neighbours.Remove(dir);
-        }
-		public NodeUI Clone()
-		{
-			return new NodeUI(id, location, type, nodeDescription, nodeValue, nodeCost, active_node_image, inactive_node_image);
-		}
-    }
+        public void SetLocation(Vector2 newLocation) => location = newLocation;	
+	}
     public static class SkillTreeData
     {
 		public static string pathToUIElements = @"Assets/UIAssets/";
