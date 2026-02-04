@@ -17,10 +17,15 @@ public class NodeEditor : MonoBehaviour
         get { return _selectedNode; }
         set
         {
+            if(_selectedNode != null && _selectedNode.GetID() >= 0 && _selectedNode.GetImage().ClassListContains("skillnode-editing"))
+                _selectedNode.GetImage().RemoveFromClassList("skillnode-editing");
             _selectedNode = value;
 
             if(_selectedNode != null)
             {
+                if(_selectedNode.GetID() >= 0)
+                    _selectedNode.GetImage().AddToClassList("skillnode-editing");
+
                 (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(_selectedNode.GetNodeType());
                 nodeImage.image = textures.inactive;
                 valueDescription.value = _selectedNode.GetNodeValue();
