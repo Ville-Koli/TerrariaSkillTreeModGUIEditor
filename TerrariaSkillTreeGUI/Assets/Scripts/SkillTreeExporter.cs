@@ -8,12 +8,10 @@ using UnityEngine;
 public class SkillTreeExporter
 {
     private Dictionary<int, NodeUI> nodeDatabase;
-    private Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connectionDatabase;
 
-    public SkillTreeExporter(Dictionary<int, NodeUI> nodeDatabase, Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connectionDatabase)
+    public SkillTreeExporter(Dictionary<int, NodeUI> nodeDatabase)
     {
         this.nodeDatabase = nodeDatabase;
-        this.connectionDatabase = connectionDatabase;
     }
     public StringBuilder ExportNodes()
     {
@@ -32,9 +30,9 @@ public class SkillTreeExporter
     {
         StringBuilder exportedConnections = new();
 
-        foreach(var pair in connectionDatabase)
+        foreach(var pair in nodeDatabase)
         {
-            foreach(var connectionPair in pair.Value)
+            foreach(var connectionPair in pair.Value.GetNeigbhours())
             {
                 exportedConnections.Append(
                     $"{connectionPair.Value.GetFrom()}, {connectionPair.Value.GetTo()}, {(int)connectionPair.Key}\n"

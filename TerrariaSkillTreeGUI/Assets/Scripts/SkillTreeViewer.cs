@@ -13,7 +13,6 @@ public class SkillTreeViewer : MonoBehaviour
     [SerializeField] private DragAndZoomModifier dragAndZoomModifier;
 
     private Dictionary<int, NodeUI> nodeDatabase = new();
-    private Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connectionDatabase = new();
     
     private SkillTreeExporter exporter;
     private SkillTreeImporter importer;
@@ -28,31 +27,24 @@ public class SkillTreeViewer : MonoBehaviour
     {
         nodeHolder.Clear();
         nodeDatabase.Clear();
-        connectionDatabase.Clear();
 
         Dictionary<int, NodeUI> nodes = importer.ImportNodes(pathToNodes);
-        Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connections = importer.ImportConnections(pathToConnections);
+        Dictionary<int, Dictionary<ConnectionDirection, ConnectionImport>> connections = importer.ImportConnections(pathToConnections);
 
         importer.ReEvaluateLocations(document.worldSpaceSize/2 - new Vector2(50, 50), nodes, connections);
 
         nodeDatabase = nodes;
-        connectionDatabase = connections;
         global_id = nodes.Last().Value.GetID() + 1;
+        Debug.Log("global id: " + global_id);
 
-        exporter = new(nodeDatabase, connectionDatabase);
+        exporter = new(nodeDatabase);
 
         foreach(var pair in nodes)
         {
             int id = pair.Key;
             NodeUI node = pair.Value;
             CreateNodeToDocument(id, node);
-        }
-
-        foreach(var pair in connections)
-        {
-            int id = pair.Key;
-            Dictionary<ConnectionDirection, ConnectionUI> nodeConnections = pair.Value;
-            foreach(var connectionPair in nodeConnections)
+            foreach(var connectionPair in node.GetNeigbhours())
             {
                 ConnectionDirection direction = connectionPair.Key;
                 ConnectionUI connectionUI = connectionPair.Value;
@@ -77,7 +69,7 @@ public class SkillTreeViewer : MonoBehaviour
             connImage.CalculateBase(connection.GetLocation(), data.scalar, data.panned);
         });
 
-        connectionDatabase[id][direction].SetImage(connImage);
+        connection.SetImage(connImage);
         nodeHolder.Add(connImage);
         return connImage;        
     }
@@ -109,29 +101,7 @@ public class SkillTreeViewer : MonoBehaviour
 
     public ConnectionUI AddConnection(int id, NodeUI from, NodeUI to, ConnectionDirection direction)
     {
-        ConnectionUI connectionUI = new((from.GetLocation() + to.GetLocation())/2, from.GetID(), to.GetID(), direction);
-        if (connectionDatabase.ContainsKey(id) && connectionDatabase[id] != null)
-        {
-            if (!connectionDatabase[id].ContainsKey(direction))
-            {
-                connectionDatabase[id].Add(direction, connectionUI);
-            }
-        }
-        else if(!connectionDatabase.ContainsKey(id))
-        {
-            connectionDatabase.Add(id, new());
-            connectionDatabase[id].Add(direction, connectionUI);
-        }
-        
-        if (connectionDatabase.ContainsKey(to.GetID()))
-        {
-            connectionDatabase[to.GetID()].Add(GraphMath.ReverseDirection(direction), connectionUI);
-        }
-        else
-        {
-            connectionDatabase.Add(to.GetID(), new());
-            connectionDatabase[to.GetID()].Add(GraphMath.ReverseDirection(direction), connectionUI);   
-        }
+        ConnectionUI connectionUI = new((from.GetLocation() + to.GetLocation())/2, from, to, direction);
         CreateConnectionToDocument(id, connectionUI, direction);
         return connectionUI;       
     }
@@ -208,19 +178,14 @@ public class SkillTreeViewer : MonoBehaviour
     {
         foreach(var pair in nodeDatabase)
         {
-            if(connectionDatabase.ContainsKey(pair.Key)){
-                Dictionary<ConnectionDirection, ConnectionUI> constants = connectionDatabase[pair.Key];
-
-                foreach(var valuePair in constants){
-                    ConnectionImage image = valuePair.Value.GetImage();
-                    GraphMath.UpdateElement(image, valuePair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
-                }
-            }
-        }
-        foreach(var pair in nodeDatabase)
-        {
             NodeImage image = pair.Value.GetImage();
             GraphMath.UpdateElement(image, pair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
+            Dictionary<ConnectionDirection, ConnectionUI> constants = pair.Value.GetNeigbhours();
+
+            foreach(var valuePair in constants){
+                ConnectionImage connImage = valuePair.Value.GetImage();
+                GraphMath.UpdateElement(connImage, valuePair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
+            }
         }
     }
 
@@ -242,7 +207,7 @@ public class SkillTreeViewer : MonoBehaviour
 
     void Start()
     {
-        exporter = new(nodeDatabase, connectionDatabase);
+        exporter = new(nodeDatabase);
         importer = new();
     }
 }

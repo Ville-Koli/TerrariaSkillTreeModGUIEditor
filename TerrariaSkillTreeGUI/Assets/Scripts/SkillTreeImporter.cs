@@ -37,9 +37,9 @@ public class SkillTreeImporter
         
         return importedNodes;
     }
-    public Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> ImportConnections(string path)
+    public Dictionary<int, Dictionary<ConnectionDirection, ConnectionImport>> ImportConnections(string path)
     {
-        Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>>  importedConnections = new();
+        Dictionary<int, Dictionary<ConnectionDirection, ConnectionImport>>  importedConnections = new();
 
         using(StreamReader sr = new(path))
         {   
@@ -52,7 +52,7 @@ public class SkillTreeImporter
                     int to = int.Parse(parts[1]);
                     int connectionType = int.Parse(parts[2]);
                     ConnectionDirection type = (ConnectionDirection) connectionType;
-                    ConnectionUI connUI = new(Vector2.zero, from, to, type);
+                    ConnectionImport connUI = new(Vector2.zero, from, to, type);
                     if (importedConnections.ContainsKey(from) && importedConnections[from] != null)
                     {
                         importedConnections[from].Add(type, connUI);
@@ -70,8 +70,7 @@ public class SkillTreeImporter
         
         return importedConnections;
     }
-
-    public void ReEvaluateLocations(Vector2 center, Dictionary<int, NodeUI> nodeUIs, Dictionary<int, Dictionary<ConnectionDirection, ConnectionUI>> connectionUIs)
+    public void ReEvaluateLocations(Vector2 center, Dictionary<int, NodeUI> nodeUIs, Dictionary<int, Dictionary<ConnectionDirection, ConnectionImport>> connectionUIs)
     {
         if(nodeUIs.Count == 0) return;
 
@@ -80,7 +79,7 @@ public class SkillTreeImporter
         foreach(var valuePair in connectionUIs)
         {
             int from = valuePair.Key;
-            Dictionary<ConnectionDirection, ConnectionUI> connections = valuePair.Value;
+            Dictionary<ConnectionDirection, ConnectionImport> connections = valuePair.Value;
 
             foreach(var connection in connections.Values.ToList()){
                 int to = connection.GetTo();

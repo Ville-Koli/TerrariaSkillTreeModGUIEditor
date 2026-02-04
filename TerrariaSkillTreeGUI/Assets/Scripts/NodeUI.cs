@@ -10,7 +10,7 @@ public class NodeUI : BaseUI
 		private string nodeValue = "0";
 		private string nodeCost = "0";
 		private int id = -1;
-        private Dictionary<ConnectionDirection, NodeUI> neighbours = new();
+        private Dictionary<ConnectionDirection, ConnectionUI> neighbours = new();
 
         public NodeUI(Vector2 location, NodeType type) : base(location)
         {
@@ -28,23 +28,23 @@ public class NodeUI : BaseUI
 		public void SetImage(NodeImage nodeImage) => this.nodeImage = nodeImage;
 		public int GetID() => id;
 		public void SetID(int id) => this.id = id;
-        public Dictionary<ConnectionDirection, NodeUI> GetNeigbhours() => neighbours;
+        public Dictionary<ConnectionDirection, ConnectionUI> GetNeigbhours() => neighbours;
         public bool AddNeighbour(NodeUI node, ConnectionDirection dir)
         {
 			ConnectionDirection reverseDir = GraphMath.ReverseDirection(dir);
             if(!neighbours.ContainsKey(dir) && !node.neighbours.ContainsKey(reverseDir)) {
-				neighbours.Add(dir, node);
-				node.neighbours.Add(reverseDir, this);
+				neighbours.Add(dir, new ConnectionUI((this.GetLocation() + node.GetLocation())/2, this, node, dir));
+				node.neighbours.Add(reverseDir, new ConnectionUI((this.GetLocation() + node.GetLocation())/2, node, this, reverseDir));
 				return true;
 			}
 			return false;
         }
 
-		public bool CheckNeighboursForEmpty(Dictionary<ConnectionDirection, NodeUI> neighbours)
+		public bool CheckNeighboursForEmpty(Dictionary<ConnectionDirection, ConnectionUI> neighbours)
 		{
 			foreach(var pair in neighbours)
 			{
-				NodeUI node = pair.Value;
+				NodeUI node = pair.Value.GetTo();
 				if(node.GetNodeType() == NodeType.Empty) return true;
 				return CheckNeighboursForEmpty(node.GetNeigbhours());
 			}
@@ -53,11 +53,11 @@ public class NodeUI : BaseUI
 
 		public bool DoesNodeHavePathToCenter()
 		{
-			Dictionary<ConnectionDirection, NodeUI> connections = GetNeigbhours();
+			Dictionary<ConnectionDirection, ConnectionUI> connections = GetNeigbhours();
 			if(GetNodeType() == NodeType.Empty) return true; // node itself is a center node
 			foreach(var pair in connections)
 			{
-				NodeUI node = pair.Value;
+				NodeUI node = pair.Value.GetTo();
 				if(node.GetNodeType() == NodeType.Empty) return true;
 				return CheckNeighboursForEmpty(node.GetNeigbhours());
 			}
@@ -68,7 +68,7 @@ public class NodeUI : BaseUI
 		{
 			foreach(var neigbhour in neighbours)
 			{
-				Debug.Log("[Neighbour] " + id + " " + neigbhour.Key + " " + neigbhour.Value.GetNodeType());
+				Debug.Log("[Neighbour] " + id + " " + neigbhour.Key + " " + neigbhour.Value.GetTo().GetNodeType());
 			}	
 		}
 		public bool HasNeighbour(ConnectionDirection direction) => neighbours.ContainsKey(direction);
