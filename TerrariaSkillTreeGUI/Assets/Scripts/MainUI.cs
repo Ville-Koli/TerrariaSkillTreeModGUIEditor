@@ -27,6 +27,7 @@ public class MainUI : MonoBehaviour
 
     private void SelectionEffect(Button button)
     {
+        if(button == null) return;
         string classStyle = "selected-button";
         if(!button.ClassListContains(classStyle))
             button.AddToClassList(classStyle);
@@ -96,6 +97,7 @@ public class MainUI : MonoBehaviour
             (Texture2D active, Texture2D inactive) textures = InternalTextureLoader.GetTextureManager().GetNode(node.GetNodeType());
             nodeButton.iconImage = textures.inactive;
             nodeButton.AddToClassList("node");
+            editor.OnNodeChange.AddListener(() => SelectionEffect(currentlySelected));
             nodeView.Add(nodeButton);
         }
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd"
+>  
+    <Style src="USS/Main.uss"/>
+    <ui:VisualElement style="flex-grow:1; align-items:center; justify-content:center; background-color:rgba(7, 7, 7, 0.69);">
+        <ui:VisualElement style="width:500px; height:200px; background-color:rgb(105, 105, 105);">
+            <ui:Button name="close" text="close" style="width:50px; height:50px; align-self:flex-end;"/>
+            <ui:VisualElement style="flex-grow:1; flex-direction:column; align-content:center;">
+                <ui:Label text="do you wish to delete this branch?" style="align-self:center;"/>
+                <ui:VisualElement style="flex-grow:1; flex-direction:row; bottom:1  0px; margin-left:5%; margin-right:5%;">
+                    <ui:Button name="delete" text="Delete" style="align-self:flex-end; flex-grow:1;"/>
+                </ui:VisualElement>
+                <ui:Toggle text="Don't ask again" style="left:10px; bottom:5px;"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

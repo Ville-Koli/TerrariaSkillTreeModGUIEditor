@@ -1,11 +1,13 @@
 using Runeforge.Content.SkillTree;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UIElements;
 
 public class NodeEditor : MonoBehaviour
 {
     [SerializeField] private UIDocument document;
     [SerializeField] private NodeDatabase database;
+    public UnityEvent OnNodeChange;
     private Image nodeImage;
     private TextField description;
     private TextField valueDescription;
@@ -36,6 +38,8 @@ public class NodeEditor : MonoBehaviour
             {
                 
             }
+            
+            OnNodeChange.Invoke();
         }
     }
 

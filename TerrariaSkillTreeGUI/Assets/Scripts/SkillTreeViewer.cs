@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Runeforge.Content.SkillTree;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public class SkillTreeViewer : MonoBehaviour
@@ -19,10 +21,13 @@ public class SkillTreeViewer : MonoBehaviour
 
     private VisualElement nodeHolder;
     private static int global_id = 0;
+    private List<int> waitingConfirmationToDelete;
 
     public static ConnectionMode connectionMode;
 
     public SkillTreeExporter GetExporter() => exporter;
+
+    public UnityEvent OnConfirmDeletion;
     public void ImportSkillTree(string pathToNodes, string pathToConnections)
     {
         nodeHolder.Clear();
@@ -151,6 +156,15 @@ public class SkillTreeViewer : MonoBehaviour
         return nodeDatabase[id].AddNeighbour(node, direction);
     }
 
+    public void ConfirmDeletion()
+    {
+        foreach(int deleteID in waitingConfirmationToDelete)
+        {
+            nodeDatabase[deleteID].Delete();
+            nodeDatabase.Remove(deleteID);
+        }
+    }
+
     public void OnNodeClick(int id, NodeUI node)
     {
         dragAndZoomModifier.DisableDragging();
@@ -170,17 +184,14 @@ public class SkillTreeViewer : MonoBehaviour
         else if(connectionMode == ConnectionMode.Remove){
 
             if(node.GetNodeType() == NodeType.Empty) return; // dont allow removing central nodes, at least not yet
+            //if(node.SafeDelete()) nodeDatabase.Remove(id);
 
-            foreach(var conn in node.GetNeigbhours())
-            {
-                NodeUI clonedNeigbhour = conn.Value.GetTo();
-                if (!clonedNeigbhour.DoesNodeHavePathToCenter(id))
-                {
-                    return;
-                }
-            }
-            node.Delete();
-            nodeDatabase.Remove(id);
+            waitingConfirmationToDelete = node.SafeBranchDelete();
+            Debug.Log("Wanting to delete: " + waitingConfirmationToDelete.Count + " nodes!");
+            
+            if(waitingConfirmationToDelete.Count == 1) ConfirmDeletion();
+            else OnConfirmDeletion.Invoke();
+
             Debug.Log("Can be removed!");
 
         }else if(editor.SelectedNode != null && connectionMode == ConnectionMode.Connector)

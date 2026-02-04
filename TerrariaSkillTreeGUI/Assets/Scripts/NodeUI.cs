@@ -61,8 +61,12 @@ public class NodeUI : BaseUI
 
 				foreach(var pair in node.neighbours)
 				{
-					DFSStack.Push(pair.Value.GetTo());
-					if(pair.Value.GetTo().type == NodeType.Empty) return true;
+					NodeUI neighbour = pair.Value.GetTo();
+					if (!lookup.ContainsKey(neighbour))
+					{
+						DFSStack.Push(neighbour);
+					}
+					if(neighbour.type == NodeType.Empty) return true;
 				}
 			}
 		}
@@ -85,6 +89,25 @@ public class NodeUI : BaseUI
 	public string GetNodeValue() => nodeValue;
 	public NodeType GetNodeType() => type;
 	public void SetNodeType(NodeType newType) => type = newType;
+	public bool SafeDelete()
+	{
+		foreach(var conn in GetNeigbhours())
+		{
+			NodeUI neighbour = conn.Value.GetTo();
+			if (!neighbour.DoesNodeHavePathToCenter(id))
+			{
+				return false;
+			}
+		}
+		foreach(var pair in neighbours.ToList())
+		{
+			ConnectionUI connection = pair.Value;
+			connection.GetTo().neighbours.Remove(GraphMath.ReverseDirection(pair.Key));
+			Remove(pair.Key);
+		}
+		nodeImage.parent.Remove(nodeImage);
+		return true;
+	}
 	public void Delete()
 	{
 		foreach(var pair in neighbours.ToList())
@@ -94,6 +117,85 @@ public class NodeUI : BaseUI
 			Remove(pair.Key);
 		}
 		nodeImage.parent.Remove(nodeImage);
+	}
+	public List<NodeUI> GetNonPathNeighbours()
+	{
+		List<NodeUI> nodeUIs = new();
+		foreach(var conn in GetNeigbhours())
+		{
+			NodeUI neighbour = conn.Value.GetTo();
+			if (!neighbour.DoesNodeHavePathToCenter(id))
+			{
+				nodeUIs.Add(neighbour);
+			}
+		}
+		return nodeUIs;
+	}
+
+	public List<int> BranchDelete()
+	{
+		List<NodeUI> nodeUIs = GetNonPathNeighbours();
+		List<int> ids = new();
+		
+		Delete();
+
+		Stack<NodeUI> DFSStack = new(); 
+
+		foreach(var node in nodeUIs)
+		{
+			DFSStack.Push(node);
+		}
+
+		while(DFSStack.Count > 0)
+		{
+			NodeUI node = DFSStack.Pop();
+			foreach(var pair in node.neighbours)
+			{
+				DFSStack.Push(pair.Value.GetTo());
+			}
+
+			ids.Add(node.GetID());
+			node.Delete();
+		}
+
+		return ids;
+	}
+
+	public List<int> SafeBranchDelete()
+	{
+		List<NodeUI> nodeUIs = GetNonPathNeighbours();
+		List<int> ids = new(){id};
+		
+		Dictionary<NodeUI, bool> lookup = new()
+        {
+        };
+
+		Stack<NodeUI> DFSStack = new(); 
+		foreach(var node in nodeUIs)
+		{
+			DFSStack.Push(node);
+		}
+
+		while(DFSStack.Count > 0)
+		{
+			NodeUI node = DFSStack.Pop();
+			if (!lookup.ContainsKey(node) && node.GetID() != id)
+			{
+				lookup.Add(node, true);
+				ids.Add(node.GetID());
+
+				foreach(var pair in node.neighbours)
+				{
+					NodeUI neighbour = pair.Value.GetTo();
+					if (!lookup.ContainsKey(neighbour))
+					{
+						DFSStack.Push(neighbour);
+					}
+				}
+			}
+		}
+
+		return ids;
 	}
 	public void Remove(ConnectionDirection dir)
 	{
