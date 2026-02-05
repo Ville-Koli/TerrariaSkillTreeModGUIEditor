@@ -9,4 +9,9 @@ public class NodeImage : GraphImage
     {
         this.id = id;
     }
+    
+    public override void Resize(Vector2 distance)
+    {
+        base.Resize(distance);
+    }
 }

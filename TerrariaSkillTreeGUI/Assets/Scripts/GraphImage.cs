@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,9 +9,9 @@ public class GraphImage : Image
     public Vector3 previousPosition;
     private bool baseCalculated = false;
 
-    public Vector2 GetLocation()
+    public virtual void Resize(Vector2 distance)
     {
-        return new Vector2(style.left.value.value, style.top.value.value);
+        throw new NotSupportedException("Not supported operation!");
     }
 
     public void CalculateBase(Vector2 baseLocation, float scalar, Vector2 panned)

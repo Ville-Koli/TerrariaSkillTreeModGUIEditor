@@ -15,6 +15,15 @@ Label {
     width:200%;
 }
 
+.addNode{
+    color: rgba(20, 66, 190, 0.81);
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 1);
+    width: 100px;
+    height: 100px;
+    position: absolute;    
+}
+
 .skillnode{
     background-color: rgba(0, 0, 0, 0);
     border-color: rgba(0, 0, 0, 1);

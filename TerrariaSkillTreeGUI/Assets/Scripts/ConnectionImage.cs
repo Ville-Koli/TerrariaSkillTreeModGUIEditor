@@ -10,4 +10,9 @@ public class ConnectionImage : GraphImage
     {
         this.dir = dir;
     }
+
+    public override void Resize(Vector2 distance)
+    {
+        base.Resize(distance);
+    }
 }

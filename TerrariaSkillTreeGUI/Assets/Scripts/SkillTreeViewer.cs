@@ -15,6 +15,7 @@ public class SkillTreeViewer : MonoBehaviour
     [SerializeField] private DragAndZoomModifier dragAndZoomModifier;
 
     private Dictionary<int, NodeUI> nodeDatabase = new();
+    private List<NodeUI> selectableNodes = new();
     
     private SkillTreeExporter exporter;
     private SkillTreeImporter importer;
@@ -108,9 +109,11 @@ public class SkillTreeViewer : MonoBehaviour
 
     public ConnectionUI AddConnection(int id, NodeUI from, NodeUI to, ConnectionDirection direction)
     {
+        if(from == null || to == null) return null;
+        if(!from.GetNeigbhours().ContainsKey(direction)) return null;
         ConnectionUI connectionUI = from.GetNeigbhours()[direction];
         CreateConnectionToDocument(id, connectionUI, direction);
-        return connectionUI;       
+        return connectionUI;
     }
     public NodeUI CloneNode(NodeUI node)
     {
@@ -149,11 +152,16 @@ public class SkillTreeViewer : MonoBehaviour
     }
     public bool AddNeighbourNonVisual(int id, NodeUI baseNode, NodeUI node, ConnectionDirection direction)
     {
+        if(baseNode.GetID() == -1) return false;
+        if(baseNode == null || node == null) return false;
         Vector2 location = GraphMath.GetLocation(direction, baseNode.GetLocation());
+        Debug.Log("Adding neighbour: " + location + " " + node.GetLocation());
+
+        if(location != node.GetLocation()) return false;
 
         node.SetLocation(location);
 
-        return nodeDatabase[id].AddNeighbour(node, direction);
+        return baseNode.AddNeighbour(node, direction);
     }
 
     public void ConfirmDeletion()
@@ -186,7 +194,6 @@ public class SkillTreeViewer : MonoBehaviour
         else if(connectionMode == ConnectionMode.Remove){
 
             if(node.GetNodeType() == NodeType.Empty) return; // dont allow removing central nodes, at least not yet
-            //if(node.SafeDelete()) nodeDatabase.Remove(id);
 
             waitingConfirmationToDelete = node.SafeBranchDelete();
             Debug.Log("Wanting to delete: " + waitingConfirmationToDelete.Count + " nodes!");
@@ -217,6 +224,17 @@ public class SkillTreeViewer : MonoBehaviour
                 GraphMath.UpdateElement(connImage, valuePair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
             }
         }
+        foreach(var pair in selectableNodes)
+        {
+            NodeImage image = pair.GetImage();
+            GraphMath.UpdateElement(image, pair.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
+            Dictionary<ConnectionDirection, ConnectionUI> constants = pair.GetNeigbhours();
+
+            foreach(var valuePair in constants){
+                ConnectionImage connImage = valuePair.Value.GetImage();
+                GraphMath.UpdateElement(connImage, valuePair.Value.GetLocation(), args.GetScalar(), args.GetPanned(), args.GetDeltaMouse());
+            }
+        }
     }
 
     public void InitializeWorld(object source, EventArgs args)
@@ -239,5 +257,9 @@ public class SkillTreeViewer : MonoBehaviour
     {
         exporter = new(nodeDatabase);
         importer = new();
+    }
+
+    void Update()
+    {
     }
 }

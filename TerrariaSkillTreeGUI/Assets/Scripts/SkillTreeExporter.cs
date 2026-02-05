@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -28,15 +29,26 @@ public class SkillTreeExporter
     }
     public StringBuilder ExportConnections()
     {
+        Dictionary<(int min, int max), bool> lookup = new();
         StringBuilder exportedConnections = new();
 
         foreach(var pair in nodeDatabase)
         {
             foreach(var connectionPair in pair.Value.GetNeigbhours())
             {
-                exportedConnections.Append(
-                    $"{connectionPair.Value.GetFrom()}, {connectionPair.Value.GetTo()}, {(int)connectionPair.Key}\n"
-                );    
+                int from = connectionPair.Value.GetFrom().GetID();
+                int to = connectionPair.Value.GetTo().GetID();
+
+                int min = Math.Min(from, to);
+                int max = Math.Max(from, to);
+
+                if(!lookup.ContainsKey((min, max))){
+                    lookup.Add((min, max), true);
+
+                    exportedConnections.Append(
+                        $"{connectionPair.Value.GetFrom().GetID()}, {connectionPair.Value.GetTo().GetID()}, {(int)connectionPair.Key}\n"
+                    );
+                }
             }
         }
         

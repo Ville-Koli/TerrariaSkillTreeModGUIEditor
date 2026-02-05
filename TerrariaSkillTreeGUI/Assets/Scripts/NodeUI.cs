@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Runeforge.Content.SkillTree;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class NodeUI : BaseUI
@@ -206,14 +207,22 @@ public class NodeUI : BaseUI
 			neighbours.Remove(dir);
 		}
 	}
+
 	public NodeUI Clone()
 	{
 		NodeUI clone = new NodeUI(id, GetLocation(), type, nodeDescription, nodeValue, nodeCost);
+		return clone;
+	}
+
+	public NodeUI ShadowClone(ConnectionDirection dir)
+	{
+		NodeUI clone = new NodeUI(-1, GraphMath.GetLocation(dir, GetLocation()), type, nodeDescription, nodeValue, nodeCost);
+
+		NodeImage nodeImage = new(-1);
 		clone.SetImage(nodeImage);
-		foreach(var neighbour in neighbours)
-		{
-			clone.neighbours.Add(neighbour.Key, neighbour.Value);
-		}
+
+		clone.AddNeighbour(this, dir);
+
 		return clone;
 	}
 }
